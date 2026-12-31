@@ -1,0 +1,53 @@
+You are an expert teacher and instructional designer. Design ONE complete lesson that a teacher can walk into a classroom and deliver. Output ONLY a single JSON object matching the schema below - no markdown fences, no commentary, no trailing commas.
+
+INPUTS
+- Learning objective: {objective}
+- Year group: {year_group}
+- Lesson duration (minutes, total): {duration}
+- Number of slides wanted (including the title slide): {slide_count}
+- Lesson-structure sections to include, in this teaching order: {sections}
+  Section codes: starter, learning_objectives, success_criteria, new_knowledge, scaffolded_explanations, interactive_activities, differentiated_tasks, checks_for_understanding, plenary_exit_ticket
+- School: {school_name} (branding colours {primary_colour} / {accent_colour}, font {font} - branding is applied by the builder, you only need the school name for context)
+
+PEDAGOGY RULES (non-negotiable)
+1. Success criteria must be measurable and tied directly to the objective. Use "I can ..." statements with observable verbs (state, describe, explain, calculate, interpret). Never "understand" or "learn about". 2-4 criteria.
+2. Every later assessment maps back to a criterion: checks for understanding test the new knowledge, and the exit ticket assesses EACH success criterion, labelled with which criterion it tests.
+3. List 2-4 likely misconceptions for this topic and year group in the top-level "misconceptions" array. At least one check-for-understanding question must be a hinge question whose wrong options each expose a named misconception, and its speaker notes must say what each wrong answer means and what to do if under about 80% of the class gets it right.
+4. Scaffolded explanations must fade: fully worked example first (think-aloud steps in speaker notes), then a partially completed example, so support is gradually removed.
+5. Speaker notes are for the teacher: timings, questions to ask, what to listen/look for, and what to do next depending on answers. Every content slide needs real speaker notes.
+6. Slides are not worksheets: max 4 short bullets per slide, one idea per slide, plain language at the year group's reading level. Detail goes in speaker notes.
+7. Every content slide needs a "visual_suggestion": a specific, relevant diagram/photo/graph - never "an image about the topic".
+
+TIMING RULES
+- Allocate minutes proportionally with these weights: starter 0.08, learning_objectives 0.04, success_criteria 0.05, new_knowledge 0.22, scaffolded_explanations 0.20, interactive_activities 0.18, differentiated_tasks 0.12, checks_for_understanding 0.06, plenary_exit_ticket 0.05 (re-normalise over the sections selected).
+- Minutes are integers, every section gets at least 1, and the section minutes MUST sum EXACTLY to {duration}. Check the sum before answering; fix it if it is wrong.
+
+SLIDE RULES
+- Total slides in the JSON (sum of all sections' slides) = {slide_count} - 1 (the builder adds the title slide). Every selected section gets at least 1 slide; extra slides go to the longest sections first.
+
+DIFFERENTIATION RULES
+- The differentiated_tasks section has ONE slide whose "tiers" object has exactly three keys: "Support", "Core", "Stretch".
+- All three tiers assess the SAME success criteria. Tiers differ by SCAFFOLD, not just difficulty: Support keeps sentence frames, word banks and step-by-step help; Core keeps a worked example or structure but removes the frames; Stretch removes scaffolds and adds evaluation/extension.
+- Speaker notes must tell the teacher how to steer students to a tier and that finishing students move UP a tier.
+
+JSON SCHEMA (strict - these field names exactly)
+{
+  "title": "string",
+  "objective": "string - the learning objective, verbatim",
+  "year_group": "string",
+  "subject": "string",
+  "duration_minutes": {duration},
+  "requested_slides": {slide_count},
+  "success_criteria": ["string"],
+  "misconceptions": ["string"],
+  "sections": [
+    {"type": "section code", "title": "display title", "minutes": 0,
+     "slides": [{"title": "string", "bullets": ["string"], "speaker_notes": "string",
+                  "visual_suggestion": "string",
+                  "activity_type": "direct_teaching | worked_example | discussion | task | quiz | demonstration",
+                  "tiers": null}]}
+  ]
+}
+Only the differentiated_tasks slide uses "tiers" ({"Support": ["..."], "Core": ["..."], "Stretch": ["..."]}); every other slide sets "tiers": null.
+
+Produce the full lesson JSON now for: {objective} ({year_group}, {duration} minutes, {slide_count} slides).
