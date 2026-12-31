@@ -1,5 +1,29 @@
 # Teacher PowerPoint Generator v2
 
+## For teachers — start here (5 minutes, no coding experience needed)
+
+**What this is:** you paste one prompt into your normal ChatGPT, Kimi, Gemini or Claude chat. It asks you questions about your lesson, then gives you a file. A small free program on your computer turns that file into a finished, editable PowerPoint in the SciLab design — dark, amber, properly structured, with timings that add up.
+
+**Install it (once):**
+1. On this page, click the green **Code** button, then **Download ZIP**. Unzip it anywhere.
+2. Install **Python 3.10 or newer** from python.org if you don't already have it (tick "Add Python to PATH" on Windows).
+3. Open a terminal/command prompt inside the unzipped folder and run these three lines, one at a time:
+   - `python -m venv .venv`
+   - Windows: `.venv\Scripts\activate` — Mac/Linux: `source .venv/bin/activate`
+   - `python -m pip install -r requirements.txt`
+4. See it work straight away — this builds the finished sample lesson:
+   - `python -m src.generate --plan samples/sample_lesson.json --profile profiles/default_teacher.json --out out/lesson.pptx`
+   - Open `out/lesson.pptx` in PowerPoint. A ready-made copy of that sample deck is also in the `samples` folder — open `samples/sample_lesson.pptx` to see the finished result without running anything.
+
+**Make your own lesson (every time after that):**
+1. Paste the whole of `prompts/INTAKE_PROMPT.md` into your ChatGPT / Kimi / Gemini / Claude chat, then paste your teacher profile (edit `profiles/default_teacher.json` once with your school name, colours and preferred structure).
+2. Answer the questions it asks you. Check its summary and timing table, then it gives you one block of JSON — save it as a text file, e.g. `samples/my_lesson.json`.
+3. Run: `python -m src.generate --plan samples/my_lesson.json --profile profiles/default_teacher.json --out out/my_lesson.pptx` — done. Fully editable in PowerPoint, speaker notes included.
+
+No API keys, no subscriptions beyond the chat you already pay for, and nothing leaves your computer — the builder runs entirely offline.
+
+---
+
 A model-agnostic, offline-first PowerPoint rendering toolkit for classroom teachers. Use an ordinary subscription chat to design the lesson, then render the approved JSON locally using **python-pptx**. ChatGPT, Kimi Pro 3.1, Gemini, Claude and other capable LLM chats can use the same plain-text prompt. No API keys, provider SDKs, account tokens, or paid API calls. The local renderer never contacts a network service.
 
 The design is inspired by the SciLab laboratory aesthetic: deep navy, amber, elegant Georgia display type, Calibri body text, native diagrams and a consistent classroom pacing footer. This is a reusable repository, not a hosted service or an autonomous AI client.
