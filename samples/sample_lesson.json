@@ -1,15 +1,307 @@
 {
-  "schema_version": "2.0",
-  "title": "Photosynthesis and light intensity",
-  "subject": "Science",
-  "topic": "Photosynthesis and light intensity",
+  "kicker": "Cambridge Lower Secondary - Stage 9 Chemistry",
+  "objective_code": "9Cs.04",
+  "subject": "Chemistry",
   "year_group": "Year 9",
-  "objective": "Explain how the rate of photosynthesis is affected by light intensity, and interpret data on this relationship.",
+  "learning_objective": "Explain how surface area, temperature and catalysts affect reaction rate. Use data to compare how quickly reactions happen.",
+  "prior_knowledge": "Particles move and collide. A chemical reaction forms new substances.",
+  "misconceptions": [
+    "More collisions always mean more gas at the end",
+    "A catalyst supplies extra reactant",
+    "A catalyst increases the energy needed to react"
+  ],
   "duration_minutes": 50,
-  "slide_count": 15,
+  "slide_count": 10,
+  "definitions": [
+    {
+      "term": "Reaction rate",
+      "meaning": "how much reactant is used or product forms per unit of time"
+    },
+    {
+      "term": "Surface area",
+      "meaning": "the total area of the exposed faces of a solid"
+    },
+    {
+      "term": "Catalyst",
+      "meaning": "a substance that speeds up a reaction without being used up overall"
+    },
+    {
+      "term": "Activation energy",
+      "meaning": "the minimum energy needed for a reaction to occur"
+    }
+  ],
+  "success_criteria": [
+    {
+      "id": "SC1",
+      "text": "I can explain why smaller pieces of a solid can react faster."
+    },
+    {
+      "id": "SC2",
+      "text": "I can describe a catalyst’s effect on a reaction."
+    },
+    {
+      "id": "SC3",
+      "text": "I can calculate how many times faster a reaction is at a higher temperature."
+    }
+  ],
+  "slides": [
+    {
+      "type": "title",
+      "section": "cover",
+      "title": "Rates of Reaction",
+      "minutes": 2,
+      "weight": 1,
+      "notes": "9Cs.04 is a sample placeholder. Check your scheme before teaching. Ask pupils to find visible evidence of gas formation. Ask what a still photo cannot tell us about speed.",
+      "image": {
+        "file": "images/cover.jpg",
+        "credit": "Photo: F Delventhal, CC BY 2.0, via Wikimedia Commons",
+        "caption": "Observe - bubbles from a tablet in water"
+      }
+    },
+    {
+      "type": "photo",
+      "section": "starter",
+      "title": "STARTER • Which reaction is faster?",
+      "minutes": 4,
+      "weight": 3,
+      "notes": "Give 30 seconds of silent thinking. Take two contrasting suggestions. Rust accumulates over time. A photograph alone gives no elapsed time or fair comparison with the tablet.",
+      "image": {
+        "file": "images/starter.jpg",
+        "credit": "Photo: Sheila Sund, CC BY 2.0, via Wikimedia Commons",
+        "caption": "Observe - rust: a reaction too slow to watch"
+      },
+      "explanation": "The nail has a reddish coating. The tablet on the first slide gave off bubbles. Which change could you watch during this lesson?",
+      "task": {
+        "heading": "THINK → PAIR → SHARE",
+        "steps": [
+          "Think. Write one observation about the nail.",
+          "Pair. Compare rusting with the fizzing tablet. What evidence would you need to time each change?",
+          "Share. Suggest one quantity to measure and a time interval."
+        ]
+      },
+      "takeaway": "RATE COMPARES HOW MUCH CHANGES IN A GIVEN TIME"
+    },
+    {
+      "type": "criteria",
+      "section": "success_criteria",
+      "title": "SUCCESS CRITERIA • What counts as evidence?",
+      "minutes": 3,
+      "weight": 2,
+      "notes": "Read each criterion aloud. Ask for a show of fingers from one to three for confidence. Record which criterion needs revisiting before the ticket.",
+      "task": {
+        "heading": "PLAN YOUR EVIDENCE",
+        "steps": [
+          "Choose the criterion you find hardest.",
+          "Tell a partner what a convincing answer would include.",
+          "Write a question that could test it. Keep it for the end."
+        ]
+      },
+      "takeaway": "A STRONG EXPLANATION LINKS A CHANGE TO ITS EFFECT"
+    },
+    {
+      "type": "photo",
+      "section": "new_knowledge",
+      "title": "1 • SURFACE AREA AND COLLISIONS",
+      "minutes": 6,
+      "weight": 5,
+      "notes": "Sugar is a model of particle size. Dissolving sugar is a physical change. Transfer the model to equal masses of chalk in identical excess acid. Look for more exposed surface and more successful collisions each second.",
+      "image": {
+        "file": "images/surface.jpg",
+        "credit": "Photo: Poyraz 72, CC BY-SA 4.0, via Wikimedia Commons",
+        "caption": "Evidence - granulated sugar: millions of tiny crystals",
+        "label": "Tiny particles"
+      },
+      "explanation": "Compare equal masses of sugar in a lump and in grains. Breaking a lump exposes more surface. Now imagine chalk reacting with acid. Acid particles can collide with the exposed chalk.",
+      "task": {
+        "heading": "PAIR TASK • Sketch and explain",
+        "steps": [
+          "Draw one large block and the same block cut into eight separate cubes. Mark the newly exposed faces.",
+          "Predict which form of chalk reacts faster in acid. Explain using collisions per second."
+        ]
+      },
+      "takeaway": "MORE EXPOSED SURFACE ALLOWS MORE COLLISIONS EACH SECOND"
+    },
+    {
+      "type": "photo",
+      "section": "new_knowledge",
+      "title": "2 • HOW CATALYSTS SPEED UP REACTIONS",
+      "minutes": 6,
+      "weight": 5,
+      "notes": "The elephant toothpaste photograph shows foam. Soap traps oxygen released as hydrogen peroxide breaks down into water and oxygen. A catalyst provides a pathway with lower activation energy. Ask how an uncatalysed comparison would help.",
+      "image": {
+        "file": "images/catalyst.jpg",
+        "credit": "Photo: eigenadam, CC BY-SA 2.0, via Wikimedia Commons",
+        "caption": "Evidence - a catalyst at work"
+      },
+      "explanation": "Hydrogen peroxide breaks down into water and oxygen. Soap traps the oxygen in bubbles. A catalyst offers a route that needs less energy, so more collisions lead to a reaction.",
+      "task": {
+        "heading": "FIX THE EXPLANATION • Pairs",
+        "steps": [
+          "Read this claim. “The catalyst turns into oxygen, so the foam grows faster.”",
+          "Rewrite the claim. Name the source of the oxygen and explain what happens to the catalyst."
+        ]
+      },
+      "takeaway": "A CATALYST SPEEDS UP A REACTION AND REMAINS AVAILABLE AFTERWARDS"
+    },
+    {
+      "type": "chart",
+      "section": "scaffolding",
+      "title": "3 • TEMPERATURE AND REACTION RATE",
+      "minutes": 6,
+      "weight": 5,
+      "notes": "Read the vertical scale together. At 20 °C the rate is 4 and at 40 °C it is 12 cubic centimetres per minute. Divide 12 by 4 to get 3. Warmer particles move faster and more collisions have enough energy. This example gives no universal multiplier.",
+      "chart": {
+        "title": "Initial rate of gas production",
+        "x": "Temperature (°C)",
+        "y": "Gas produced (cm³/min)",
+        "categories": [
+          "10",
+          "20",
+          "30",
+          "40"
+        ],
+        "values": [
+          2,
+          4,
+          7,
+          12
+        ],
+        "source": "Illustrative data for a gas-forming reaction"
+      },
+      "explanation": "Each bar shows how much gas forms per minute at the start. Only temperature changes. Compare two rates by dividing the higher rate by the lower one.",
+      "task": {
+        "heading": "READ → DIVIDE → EXPLAIN",
+        "steps": [
+          "Read the rates at 20 °C and 40 °C. Include units.",
+          "Calculate how many times faster the reaction is at 40 °C.",
+          "Explain why warmer particles react more often."
+        ]
+      },
+      "takeaway": "COMPARE RATES BY DIVIDING VALUES IN THE SAME UNITS"
+    },
+    {
+      "type": "photo",
+      "section": "activity",
+      "title": "TEAM CHALLENGE • Why does the glow fade?",
+      "minutes": 8,
+      "weight": 7,
+      "notes": "In threes, assign a reader, a recorder and a speaker. Accept B → D → A → C. Compare identical glow sticks activated together. Brightness is a clue to rate, and a still image cannot establish temperature or duration.",
+      "image": {
+        "file": "images/temperature.jpg",
+        "credit": "Photo: Aleksander Sobolewski, CC BY-SA 4.0, via Wikimedia Commons",
+        "caption": "Observe - the glow-stick reaction: brightness you can see"
+      },
+      "explanation": "A   More light comes out each second.\nB   The glow stick gets warmer.\nC   The reactants run low sooner.\nD   More particles react each second.",
+      "task": {
+        "heading": "GROUPS OF 3 • Build a sequence",
+        "steps": [
+          "Order A–D to explain why a warmer glow stick shines brightly but fades sooner.",
+          "Draw arrows between the steps. Explain each link aloud.",
+          "Swap with another team. Which link needs more evidence?"
+        ]
+      },
+      "takeaway": "PEER CHECK • EXPLAIN BOTH BRIGHTNESS AND DURATION"
+    },
+    {
+      "type": "tiers",
+      "section": "differentiation",
+      "title": "ONE GOAL • Explain a fair comparison",
+      "minutes": 6,
+      "weight": 5,
+      "notes": "Offer a choice of scaffold. Collect one explanation per pupil. Listen for equal mass, identical acid conditions, more exposed area and more successful collisions per second.",
+      "goal": "Explain why powdered chalk reacts faster than the same mass of chalk chips in identical acid.",
+      "tiers": [
+        {
+          "name": "Support",
+          "scaffold": "Sentence frame",
+          "help": "Powder exposes more ___. This allows ___ collisions each second, so gas forms ___.",
+          "instruction": "Complete the frame. Read it back and name one variable to keep constant."
+        },
+        {
+          "name": "Core",
+          "scaffold": "Word bank",
+          "help": "Use these words in a linked explanation.\n\nSurface area, acid particles, successful collisions, rate.",
+          "instruction": "Write two connected sentences. Underline the link that explains the speed."
+        },
+        {
+          "name": "Stretch",
+          "scaffold": "Peer review checklist",
+          "help": "Check for equal mass, exposed faces and collisions per second.",
+          "instruction": "Draft your explanation. Swap with a partner and use the checklist to improve one link."
+        }
+      ],
+      "takeaway": "CHECK YOUR REASONING • WHAT CHANGES AND WHAT STAYS THE SAME?"
+    },
+    {
+      "type": "hinge",
+      "section": "check_understanding",
+      "title": "HINGE • What changes when we add a catalyst?",
+      "minutes": 4,
+      "weight": 3,
+      "notes": "Ask everyone to commit to one letter before discussion. Collect responses simultaneously. Ask for the reasoning behind two contrasting votes.",
+      "question": "Two identical samples of hydrogen peroxide break down completely. We add a catalyst to one. How does that sample compare with the other?",
+      "options": {
+        "A": {
+          "text": "It produces more oxygen in total because it reacts faster.",
+          "misconception": "More collisions always mean more gas at the end"
+        },
+        "B": {
+          "text": "It releases oxygen faster and gives the same final amount."
+        },
+        "C": {
+          "text": "It makes extra oxygen from the catalyst itself.",
+          "misconception": "A catalyst supplies extra reactant"
+        },
+        "D": {
+          "text": "It reacts more slowly because the energy barrier rises.",
+          "misconception": "A catalyst increases the energy needed to react"
+        }
+      },
+      "correct": "B",
+      "guidance": "If A or C is common, compare starting amounts and trace the oxygen atoms. For D, sketch the two energy barriers. Vote again before moving on.",
+      "takeaway": "VOTE INDEPENDENTLY • BE READY TO JUSTIFY YOUR LETTER"
+    },
+    {
+      "type": "exit",
+      "section": "plenary",
+      "title": "EXIT TICKET • Explain the rate",
+      "minutes": 5,
+      "weight": 4,
+      "notes": "Allow four minutes to write and one to check. Sort responses by missed criterion to plan the next starter.",
+      "questions": [
+        {
+          "text": "Equal masses of chalk powder and chips react with identical acid. Which reacts faster? Explain using surface area and collisions.",
+          "criteria": [
+            "SC1"
+          ],
+          "marks": 3,
+          "lines": 4,
+          "answer": "Powder reacts faster [1]. It has a larger exposed surface area [1], so there are more successful collisions per second [1]."
+        },
+        {
+          "text": "What does a catalyst do to reaction rate?",
+          "criteria": [
+            "SC2"
+          ],
+          "marks": 1,
+          "lines": 1,
+          "answer": "It increases the reaction rate [1]."
+        },
+        {
+          "text": "The rate rises from 3 to 12 cm³/min on warming. How many times faster is it?",
+          "criteria": [
+            "SC3"
+          ],
+          "marks": 1,
+          "lines": 1,
+          "answer": "12 ÷ 3 = 4 times as fast [1]."
+        }
+      ],
+      "self_check": "SELF-CHECK • Did you explain the cause, state the effect and show your calculation?"
+    }
+  ],
   "selected_sections": [
     "starter",
-    "learning_objectives",
     "success_criteria",
     "new_knowledge",
     "scaffolding",
@@ -17,322 +309,5 @@
     "differentiation",
     "check_understanding",
     "plenary"
-  ],
-  "prior_knowledge": [
-    "Plants contain chlorophyll in chloroplasts.",
-    "Photosynthesis uses carbon dioxide and water and produces glucose and oxygen."
-  ],
-  "misconceptions": [
-    "Plants use light as a material",
-    "Rate always increases with light",
-    "Light is the only limiting factor"
-  ],
-  "success_criteria": [
-    {
-      "id": "SC1",
-      "text": "I can explain why increasing light can increase the rate of photosynthesis."
-    },
-    {
-      "id": "SC2",
-      "text": "I can interpret graph data using values and units."
-    },
-    {
-      "id": "SC3",
-      "text": "I can explain a plateau using the idea of a limiting factor."
-    }
-  ],
-  "slides": [
-    {
-      "type": "title",
-      "section": "cover",
-      "title": "Photosynthesis and light intensity",
-      "weight": 1,
-      "minutes": 2,
-      "notes": "Welcome pupils. Ask them to imagine two identical plants, one by a window and one in a dim corner. Tell them today's focus is the rate of photosynthesis.",
-      "subtitle": "Why does more light help a plant only up to a point?"
-    },
-    {
-      "type": "activity",
-      "section": "starter",
-      "title": "What do plants need?",
-      "weight": 3,
-      "minutes": 4,
-      "notes": "Give 60 seconds of silent recall, then ask pairs to compare. Elicit carbon dioxide, water and light energy. Correct claims that soil or sunlight is the plant's food.",
-      "instruction": "Think, then compare with a partner.",
-      "steps": [
-        "Name the two raw materials for photosynthesis.",
-        "Name the two products of photosynthesis.",
-        "Predict what happens if the plant receives less light."
-      ],
-      "deliverable": "Three answers with a reason for your prediction."
-    },
-    {
-      "type": "content",
-      "section": "learning_objectives",
-      "title": "Our learning objective",
-      "weight": 1,
-      "minutes": 2,
-      "notes": "Read the objective. Ask what the word rate means: amount of change per unit time. Explain that today students interpret data rather than memorise a curve.",
-      "lead": "Explain how light intensity affects the rate of photosynthesis, and interpret data on this relationship.",
-      "points": [
-        "Connect light energy to photosynthesis.",
-        "Use evidence from a graph to explain changes in rate."
-      ]
-    },
-    {
-      "type": "criteria",
-      "section": "success_criteria",
-      "title": "How will we know?",
-      "weight": 1,
-      "minutes": 2,
-      "notes": "Read criteria aloud. Ask students to identify which requires numerical evidence. Refer to these labels throughout the lesson."
-    },
-    {
-      "type": "divider",
-      "section": "new_knowledge",
-      "title": "From light to glucose",
-      "weight": 1,
-      "minutes": 2,
-      "notes": "Introduce the distinction between the resources used and the energy supplied. Invite pupils to hold their starter predictions in mind.",
-      "subtitle": "The role of light energy in photosynthesis"
-    },
-    {
-      "type": "diagram",
-      "section": "new_knowledge",
-      "title": "How plants make glucose",
-      "weight": 3,
-      "minutes": 4,
-      "notes": "Trace each box left to right. Explain that chlorophyll absorbs light energy, which powers reactions. Carbon dioxide and water are raw materials. Glucose and oxygen are products. This is a simplified overview, not the individual reactions.",
-      "lead": "Chlorophyll absorbs light energy to power photosynthesis.",
-      "steps": [
-        {
-          "label": "Inputs",
-          "detail": "Carbon dioxide from air and water from roots."
-        },
-        {
-          "label": "Energy",
-          "detail": "Light absorbed by chlorophyll powers the reactions."
-        },
-        {
-          "label": "Products",
-          "detail": "Glucose is made and oxygen is released."
-        }
-      ],
-      "takeaway": "Light supplies energy for the process. It is not a raw material."
-    },
-    {
-      "type": "content",
-      "section": "new_knowledge",
-      "title": "What does rate mean?",
-      "weight": 2,
-      "minutes": 3,
-      "notes": "Explain that oxygen production is a proxy for photosynthesis rate in this example. Bubble counts depend on bubble size, so gas volume per minute is better. Ask how we can control the temperature.",
-      "lead": "Rate describes how much photosynthesis happens in a given time.",
-      "points": [
-        "Measure oxygen volume produced each minute.",
-        "Use identical pondweed, water temperature and carbon dioxide supply.",
-        "Change only the light intensity in a fair test."
-      ]
-    },
-    {
-      "type": "chart",
-      "section": "scaffolding",
-      "title": "Read the relationship",
-      "weight": 4,
-      "minutes": 4,
-      "notes": "Ask pupils to describe the steep rise and then the plateau. At 20 units the rate is 4 mL/min, at 60 it is 10 mL/min. At 80 and 100 it remains 10. Explain that these are illustrative values, not measured data.",
-      "chart": {
-        "kind": "line",
-        "x_label": "Light intensity (relative units)",
-        "y_label": "Oxygen produced (mL/min)",
-        "categories": [
-          "0",
-          "20",
-          "40",
-          "60",
-          "80",
-          "100"
-        ],
-        "series": [
-          {
-            "name": "Oxygen produced (mL/min)",
-            "values": [
-              0,
-              4,
-              8,
-              10,
-              10,
-              10
-            ]
-          }
-        ],
-        "source": "Illustrative classroom dataset (not experimental measurements)."
-      },
-      "question": "What changes as light intensity increases?",
-      "prompts": [
-        "Compare 20 and 60.",
-        "What happens after 60?",
-        "Use numbers and units."
-      ]
-    },
-    {
-      "type": "diagram",
-      "section": "scaffolding",
-      "title": "Why does the curve level off?",
-      "weight": 3,
-      "minutes": 4,
-      "notes": "Define limiting factor as the factor restricting the rate. Ask pupils what other resource or condition might restrict it. Temperature affects enzyme activity and carbon dioxide supplies raw material. Avoid implying that the plateau identifies which factor limits rate.",
-      "lead": "At low light, light intensity limits the rate. Later, another factor may limit it.",
-      "steps": [
-        {
-          "label": "Low light",
-          "detail": "Less energy is available for photosynthesis."
-        },
-        {
-          "label": "More light",
-          "detail": "More energy can increase the rate."
-        },
-        {
-          "label": "Plateau",
-          "detail": "Another factor may now restrict the rate."
-        }
-      ],
-      "takeaway": "A plateau alone cannot tell us which other factor is limiting."
-    },
-    {
-      "type": "activity",
-      "section": "activity",
-      "title": "Plan a fair investigation",
-      "weight": 4,
-      "minutes": 4,
-      "notes": "Pairs plan a safe teacher-supervised investigation using a lamp and pondweed. Keep electrical equipment away from water, use a cool LED light, and monitor water temperature. No practical is required today. Invite one pair to share a control variable.",
-      "instruction": "Plan how to test the effect of light intensity.",
-      "steps": [
-        "Choose a way to vary light intensity.",
-        "Decide how to measure oxygen produced per minute.",
-        "Identify two conditions to keep constant."
-      ],
-      "deliverable": "A short fair-test method and prediction."
-    },
-    {
-      "type": "activity",
-      "section": "activity",
-      "title": "Use evidence from the graph",
-      "weight": 4,
-      "minutes": 4,
-      "notes": "Return to slide 8 as needed. Students write individually, then compare. Model: between 20 and 60 units the rate rises from 4 to 10 mL/min, an increase of 6 mL/min. Ask for a possible limiting factor after 60.",
-      "instruction": "Work independently, then explain your reasoning to a partner.",
-      "steps": [
-        "Calculate the rate increase from 20 to 60 light units.",
-        "Describe the pattern from 60 to 100 units.",
-        "Suggest a reason for the plateau."
-      ],
-      "deliverable": "Three evidence-based statements."
-    },
-    {
-      "type": "tiers",
-      "section": "differentiation",
-      "title": "Explain the plateau",
-      "weight": 5,
-      "minutes": 5,
-      "notes": "All students explain the same pattern and use evidence. Offer Support to anyone needing a sentence frame, then withdraw it when ready. Core writes independently. Stretch evaluates an alternative limiting factor and proposes a test.",
-      "shared_goal": "Use the graph to explain why the rate stops increasing.",
-      "tiers": [
-        {
-          "name": "Support",
-          "task": "Complete: From 60 to 100 units, the rate stays at __. Another factor may limit it.",
-          "scaffold": "Use the frame and the words carbon dioxide, temperature."
-        },
-        {
-          "name": "Core",
-          "task": "Write a paragraph explaining the plateau using values and a possible limiting factor.",
-          "scaffold": "Use the graph and a checklist: pattern, evidence, reason."
-        },
-        {
-          "name": "Stretch",
-          "task": "Explain the plateau and propose a test to distinguish two possible limiting factors.",
-          "scaffold": "Plan independently; justify what result would support your explanation."
-        }
-      ]
-    },
-    {
-      "type": "hinge",
-      "section": "check_understanding",
-      "title": "Check your understanding",
-      "weight": 3,
-      "minutes": 4,
-      "notes": "Collect simultaneous A–D responses with mini-whiteboards. Do not reveal the answer until everyone commits.",
-      "question": "The rate stays at 10 mL/min despite increasing light. What is the best explanation?",
-      "options": [
-        {
-          "id": "A",
-          "text": "Light is used up as a raw material.",
-          "misconception": "Plants use light as a material"
-        },
-        {
-          "id": "B",
-          "text": "The rate must rise if light rises.",
-          "misconception": "Rate always increases with light"
-        },
-        {
-          "id": "C",
-          "text": "Another factor may now limit the rate.",
-          "misconception": null
-        },
-        {
-          "id": "D",
-          "text": "Only light can limit photosynthesis.",
-          "misconception": "Light is the only limiting factor"
-        }
-      ],
-      "correct": "C",
-      "teacher_guidance": "If A dominates, revisit the inputs and energy diagram. If B dominates, re-read the horizontal data points. If D dominates, discuss carbon dioxide and temperature. If fewer than about 80% select C, reteach before the exit ticket; otherwise ask for a justified explanation."
-    },
-    {
-      "type": "content",
-      "section": "check_understanding",
-      "title": "Repair the explanation",
-      "weight": 2,
-      "minutes": 3,
-      "notes": "Select feedback based on the hinge responses. Ask students to revise their answer orally. Check a student can explain rather than repeat the term limiting factor.",
-      "lead": "A strong answer connects the graph to a possible limiting factor.",
-      "points": [
-        "The rate increases when light is limiting.",
-        "From 60 to 100 units, the rate remains at 10 mL/min.",
-        "Carbon dioxide supply or temperature may restrict the rate."
-      ]
-    },
-    {
-      "type": "exit",
-      "section": "plenary",
-      "title": "Exit ticket",
-      "weight": 3,
-      "minutes": 3,
-      "notes": "Collect answers individually. Mark each criterion separately. Use missing SC1 to plan retrieval, missing SC2 to plan graph practice and missing SC3 to revisit limiting factors next lesson.",
-      "instruction": "Answer independently before you leave.",
-      "questions": [
-        {
-          "criterion_ids": [
-            "SC1"
-          ],
-          "question": "Why can increasing light raise the rate of photosynthesis?",
-          "answer": "More light energy is available to power photosynthesis when light is limiting."
-        },
-        {
-          "criterion_ids": [
-            "SC2"
-          ],
-          "question": "Use the graph: how much does rate rise from 20 to 60 units?",
-          "answer": "6 mL/min, from 4 to 10 mL/min."
-        },
-        {
-          "criterion_ids": [
-            "SC3"
-          ],
-          "question": "Why might the rate stay at 10 mL/min above 60 units?",
-          "answer": "Another factor may limit the rate, such as carbon dioxide supply or temperature."
-        }
-      ]
-    }
   ]
 }

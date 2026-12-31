@@ -1,6 +1,7 @@
-.venv/
 __pycache__/
 *.py[cod]
-.pytest_cache/
-out/
+.venv/
+*.pptx
+~$*
 .DS_Store
+!samples/Rates-of-Reaction.pptx

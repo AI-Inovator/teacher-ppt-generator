@@ -1,245 +1,463 @@
-"""SciLab-inspired native, editable PowerPoint renderer (16:9)."""
+"""Editable 16:9 classroom layouts. All positions are inches, font sizes points."""
+
 from pathlib import Path
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_MARKER_STYLE
+from pptx.enum.chart import XL_CHART_TYPE
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
-from pptx.util import Inches, Pt
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+from pptx.util import Inches as I, Pt
 
-W, H = 13.333333, 7.5
-LABELS = {
-    "cover":"Lesson", "starter":"Starter", "learning_objectives":"Learning objective",
-    "success_criteria":"Success criteria", "new_knowledge":"New knowledge",
-    "scaffolding":"Scaffolded explanation", "activity":"Student activity",
-    "differentiation":"Differentiation", "check_understanding":"Check understanding",
-    "plenary":"Exit ticket"
-}
+W = 40 / 3
 
 
-class Renderer:
-    def __init__(self, profile):
-        self.p = profile
-        self.c = {k: RGBColor.from_string(v[1:].upper()) for k,v in profile["colors"].items()}
-        self.r = Presentation()
-        self.r.slide_width, self.r.slide_height = Inches(W), Inches(H)
-        self.compact = profile["presentation_style"] == "scilab_compact"
+class Deck:
+    def __init__(self, plan, profile, folder):
+        self.p = plan
+        self.folder = Path(folder)
+        self.font = profile["font"]
+        self.col = {
+            k: RGBColor.from_string(v[1:]) for k, v in profile["palette"].items()
+        }
+        self.doc = Presentation()
+        self.doc.slide_width, self.doc.slide_height = I(W), I(7.5)
+        self.school = profile["school_name"]
+        self.doc.core_properties.author = self.school
+        self.doc.core_properties.title = plan["slides"][0]["title"]
 
-    def box(self, slide, x,y,w,h, fill="surface", line=None, shape=MSO_SHAPE.RECTANGLE):
-        s = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
-        if fill:
-            s.fill.solid(); s.fill.fore_color.rgb = self.c[fill]
+    def box(self, x, y, w, h, fill="white", edge=None):
+        shape = self.s.shapes.add_shape(MSO_SHAPE.RECTANGLE, I(x), I(y), I(w), I(h))
+        # Omit the theme effect reference so Impress also draws flat rectangles.
+        style = shape._element.find("{*}style")
+        if style is not None:
+            shape._element.remove(style)
+        shape.fill.solid()
+        shape.fill.fore_color.rgb = self.col[fill]
+        if edge:
+            shape.line.color.rgb = self.col[edge]
+            shape.line.width = Pt(1.55)
         else:
-            s.fill.background()
-        if line:
-            s.line.color.rgb = self.c[line]; s.line.width = Pt(1)
-        else:
-            s.line.fill.background()
-        return s
+            shape.line.fill.background()
+        return shape
 
-    def text(self, slide, text, x,y,w,h, size=24, color="text", display=False,
-             bold=False, align=PP_ALIGN.LEFT, name=None):
-        s = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
-        if name: s.name = name
-        tf = s.text_frame
-        tf.clear()
+    def text(
+        self,
+        x,
+        y,
+        w,
+        h,
+        value,
+        size=14,
+        color="ink",
+        bold=False,
+        align="left",
+        middle=False,
+    ):
+        shape = self.s.shapes.add_textbox(I(x), I(y), I(w), I(h))
+        tf = shape.text_frame
         tf.word_wrap = True
-        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Inches(0)
-        tf.vertical_anchor = MSO_ANCHOR.TOP
-        for i,line in enumerate(text.split("\n")):
-            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-            p.alignment = align
-            p.space_after = Pt(3)
-            p.line_spacing = 1.04
-            run = p.add_run(); run.text = line
-            run.font.name = self.p["fonts"]["display" if display else "body"]
-            run.font.size = Pt(size); run.font.bold = bold; run.font.color.rgb = self.c[color]
-        return s
+        tf.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
+        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+        tf.vertical_anchor = MSO_ANCHOR.MIDDLE if middle else MSO_ANCHOR.TOP
+        for i, line in enumerate(value.split("\n")):
+            para = tf.add_paragraph() if i else tf.paragraphs[0]
+            para.alignment = {
+                "left": PP_ALIGN.LEFT,
+                "center": PP_ALIGN.CENTER,
+                "right": PP_ALIGN.RIGHT,
+            }[align]
+            para.space_before = para.space_after = Pt(0)
+            para.line_spacing = 1.04
+            para.text = line
+            self.style(para.runs[0].font if para.runs else para.font, size, color, bold)
+        return shape
 
-    def rule(self, s,x,y,w, color="accent"):
-        self.box(s,x,y,w,.025,color)
+    def style(self, f, size, color="ink", bold=False):
+        f.name = self.font
+        f.size = Pt(size)
+        f.color.rgb = self.col[color]
+        f.bold = bold
 
-    def base(self, data, index, total, elapsed):
-        s = self.r.slides.add_slide(self.r.slide_layouts[6])
-        s.background.fill.solid(); s.background.fill.fore_color.rgb = self.c["background"]
-        self.rule(s,.65,7.01,12.03,"secondary")
-        self.text(s,self.p["school_name"],.65,7.12,4.8,.25,12,"muted")
-        self.text(s,LABELS[data["section"]],5.37,7.12,3.6,.25,12,"muted",align=PP_ALIGN.CENTER)
-        self.text(s,f"{data['minutes']} min  /  {elapsed}–{elapsed+data['minutes']} min",9.1,7.12,3.58,.25,12,"muted",align=PP_ALIGN.RIGHT)
-        self.text(s,f"{index:02d} / {total:02d}     {LABELS[data['section']].upper()}",.68,.37,11.9,.30,13,"accent",bold=True)
-        if data["type"] not in ("title","divider"):
-            self.text(s,data["title"],.65,.85,12.0,1.23,32 if len(data["title"])>48 else 38,display=True,name="Title")
-            self.rule(s,.67,2.12,12)
-        return s
-
-    def numbered_rows(self,s,items,x=.72,y=3.0,w=11.9,h=3.62):
-        spacing=h/len(items)
-        for i,item in enumerate(items):
-            cy=y+i*spacing
-            self.text(s,f"{i+1:02d}",x,cy,.65,.43,18,"accent",bold=True)
-            self.text(s,item,x+.85,cy,w-.85,spacing-.13,22 if len(items)>3 else 25)
-            if i<len(items)-1:self.rule(s,x+.85,cy+spacing-.09,w-.85,"secondary")
-
-    def render_title(self,s,d,plan):
-        self.box(s,9.25,.98,3.42,5.60,"surface")
-        # Abstract aperture: native geometry, no topic-specific stock art.
-        for offset in (0,.34,.68):
-            self.box(s,9.65+offset,2.12+offset,2.62-2*offset,2.62-2*offset,
-                     None,"accent" if offset==.68 else "secondary",MSO_SHAPE.OVAL)
-        self.box(s,10.88,3.35,.16,.16,"accent",shape=MSO_SHAPE.OVAL)
-        self.text(s,plan["subject"].upper()+"  /  "+plan["year_group"].upper(),.69,1.48,8.2,.45,18,"accent",bold=True)
-        self.text(s,d["title"],.65,2.03,8.15,2.48,45 if len(d["title"])>48 else 56,display=True,name="Title")
-        self.rule(s,.69,4.75,2.0)
-        self.text(s,d["subtitle"],.69,5.03,8.1,1.45,24,"muted",name="Subtitle")
-
-    def render_divider(self,s,d,plan):
-        self.box(s,.66,1.35,.12,4.9,"accent")
-        self.text(s,d["title"],1.17,2.07,11.0,2.1,52 if len(d["title"])<48 else 44,display=True,name="Title")
-        self.text(s,d["subtitle"],1.2,4.55,10.7,1.6,26,"muted")
-
-    def render_content(self,s,d,plan):
-        self.text(s,d["lead"],.73,2.35,11.85,.83,24,"muted",display=True)
-        self.numbered_rows(s,d["points"],y=3.32,h=3.43)
-
-    def render_criteria(self,s,d,plan):
-        criteria=plan["success_criteria"]
-        pitch=4.3/len(criteria)
-        for i,c in enumerate(criteria):
-            y=2.38+i*pitch
-            self.box(s,.72,y,1.05,pitch-.18,"secondary")
-            self.text(s,c["id"],.81,y+.16,.85,.42,22,"text",bold=True,align=PP_ALIGN.CENTER)
-            self.text(s,c["text"],2.02,y+.12,10.3,pitch-.23,25 if len(criteria)<4 else 22)
-            self.rule(s,2.02,y+pitch-.12,10.45,"secondary")
-
-    def render_diagram(self,s,d,plan):
-        self.text(s,d["lead"],.72,2.34,11.9,.85,23,"muted")
-        n=len(d["steps"]); gap=.42; width=(11.9-gap*(n-1))/n
-        for i,step in enumerate(d["steps"]):
-            x=.72+i*(width+gap)
-            self.box(s,x,3.27,width,2.50,"surface")
-            self.rule(s,x,3.27,width)
-            self.text(s,step["label"],x+.16,3.45,width-.32,.76,23 if n<=3 else 19,"accent",display=True)
-            self.text(s,step["detail"],x+.16,4.30,width-.32,1.33,19 if n<=3 else 17)
-            if i<n-1:self.box(s,x+width+.065,4.28,.28,.28,"accent",shape=MSO_SHAPE.RIGHT_ARROW)
-        self.text(s,d["takeaway"],.72,6.02,11.9,.76,22)
-
-    def render_chart(self,s,d,plan):
-        c=d["chart"]
-        # White chart plot for reliable axis contrast across PowerPoint versions.
-        chart_data=CategoryChartData(); chart_data.categories=c["categories"]
-        for series in c["series"]:chart_data.add_series(series["name"],series["values"])
-        kind=XL_CHART_TYPE.LINE_MARKERS if c["kind"]=="line" else XL_CHART_TYPE.COLUMN_CLUSTERED
-        panel=self.box(s,.72,2.38,8.0,3.99, None)
-        panel.fill.solid();panel.fill.fore_color.rgb=RGBColor.from_string("F5F2EB")
-        chart=s.shapes.add_chart(kind, Inches(.72), Inches(2.38), Inches(8.0), Inches(3.99), chart_data).chart
-        chart.has_legend=False;chart.has_title=False
-        chart.chart_style=10
-        for axis,label in [(chart.category_axis,c["x_label"]),(chart.value_axis,c["y_label"])]:
-            axis.has_title=True; axis.axis_title.text_frame.text=label
-            for p in axis.axis_title.text_frame.paragraphs:
-                for r in p.runs:r.font.name=self.p["fonts"]["body"];r.font.size=Pt(13);r.font.color.rgb=RGBColor.from_string("09121E")
-            axis.tick_labels.font.name=self.p["fonts"]["body"];axis.tick_labels.font.size=Pt(12);axis.tick_labels.font.color.rgb=RGBColor.from_string("09121E")
-        if min(c["series"][0]["values"])>=0: chart.value_axis.minimum_scale=0
-        for ser in chart.series:
-            if c["kind"]=="line":
-                ser.format.line.color.rgb=self.c["secondary"];ser.format.line.width=Pt(3)
-                ser.marker.style=XL_MARKER_STYLE.CIRCLE;ser.marker.size=8
-                ser.marker.format.fill.solid();ser.marker.format.fill.fore_color.rgb=self.c["accent"]
-                ser.marker.format.line.color.rgb=self.c["secondary"]
+    def photo(self, img, x, y, w, h, cover=False):
+        path = self.folder / img["file"]
+        if path.is_file():
+            pic = self.s.shapes.add_picture(str(path), I(x), I(y), I(w), I(h))
+            a, b = pic.image.size
+            ratio = (a / b) / (w / h)
+            if ratio > 1:
+                pic.crop_left = pic.crop_right = (1 - 1 / ratio) / 2
             else:
-                ser.format.fill.solid();ser.format.fill.fore_color.rgb=self.c["secondary"]
-        # Put source into embedded Edit Data workbook, outside plotted ranges.
-        from io import BytesIO
-        from zipfile import ZipFile, ZIP_DEFLATED
-        workbook=chart.part.chart_workbook.xlsx_part
-        row_number=len(c["categories"])+3
-        result=BytesIO()
-        with ZipFile(BytesIO(workbook.blob)) as original, ZipFile(result,"w",ZIP_DEFLATED) as output:
-            for item in original.infolist():
-                raw=original.read(item.filename)
-                if item.filename=="xl/worksheets/sheet1.xml":
-                    # Preserve original namespace declarations and extension prefixes.
-                    import html
-                    insert=f'<row r="{row_number}"><c r="A{row_number}" t="inlineStr"><is><t>{html.escape("Source: "+c["source"])}</t></is></c></row>'
-                    raw=raw.replace(b"</sheetData>",insert.encode()+b"</sheetData>")
-                    import re
-                    raw=re.sub(rb'<dimension ref="([^"]+)"',lambda m: b'<dimension ref="'+m.group(1).split(b":")[0]+b":B"+str(row_number).encode()+b'"',raw, count=1)
-                output.writestr(item,raw)
-        workbook.blob=result.getvalue()
-        self.text(s,c["source"],.72,6.46,8.0,.40,12,"muted")
-        self.text(s,d["question"],9.0,2.48,3.55,1.63,23,display=True)
-        y=4.25
-        for prompt in d["prompts"]:
-            self.text(s,"• "+prompt,9.0,y,3.52,.77,18,"muted");y+=.84
+                pic.crop_top = pic.crop_bottom = (1 - ratio) / 2
+            pic._element.nvPicPr.cNvPr.set("descr", img["caption"])
+        else:
+            self.box(x, y, w, h, "strip")
+            self.text(
+                x + 0.16,
+                y + h / 2 - 0.5,
+                w - 0.32,
+                1,
+                "PHOTO MISSING\n"
+                + img["file"]
+                + ("\n" + img["caption"] if cover else ""),
+                13,
+                "muted",
+                True,
+                "center",
+                True,
+            )
+        if cover:
+            self.box(x, y + h - 0.48, w, 0.48, "page")
+            self.text(
+                x + 0.13,
+                y + h - 0.46,
+                w - 0.26,
+                0.43,
+                img["credit"],
+                9,
+                "teal",
+                False,
+                "left",
+                True,
+            )
+            return
+        self.box(x, y, w, 0.47, "ink")
+        prefix, sep, rest = img["caption"].partition(" - ")
+        self.text(
+            x + 0.16,
+            y + 0.015,
+            w - 0.32,
+            0.44,
+            prefix.upper() + sep + rest,
+            11.5,
+            "white",
+            True,
+            "left",
+            True,
+        )
+        if img.get("label"):
+            self.box(x + 0.2, y + 0.67, 2.42, 0.43, "lime")
+            self.text(
+                x + 0.29,
+                y + 0.69,
+                2.24,
+                0.38,
+                img["label"].upper(),
+                12,
+                "ink",
+                True,
+                "center",
+                True,
+            )
+        self.text(x, y + h + 0.07, w, 0.4, img["credit"], 9, "teal")
 
-    def render_activity(self,s,d,plan):
-        self.text(s,d["instruction"],.72,2.34,11.9,.78,24,"accent",display=True)
-        self.numbered_rows(s,d["steps"],y=3.24,h=2.68)
-        self.box(s,.72,6.04,11.9,.68,"secondary")
-        self.text(s,"Submit: "+d["deliverable"],.91,6.15,11.50,.48,19)
+    def cover(self, d):
+        p = self.p
+        self.box(0, 0, W, 0.22, "lime")
+        self.box(8.78, 0.22, 0.25, 7.28, "ink")
+        self.photo(d["image"], 9.03, 0.22, W - 9.03, 7.28, True)
+        self.text(0.53, 0.47, 7.92, 0.31, p["kicker"].upper(), 12, "green", True)
+        self.text(
+            0.53,
+            0.83,
+            7.94,
+            0.76,
+            d["title"].upper(),
+            36 if len(d["title"]) > 16 else 38,
+            "ink",
+            True,
+        )
+        self.text(
+            0.53,
+            1.65,
+            7.92,
+            0.32,
+            p["objective_code"] + "   |   Date: ____________",
+            12,
+            "purple",
+            True,
+        )
+        self.text(0.53, 2.12, 7.92, 0.3, "LEARNING OBJECTIVE", 14, "green", True)
+        self.text(0.53, 2.47, 7.92, 0.95, p["learning_objective"], 15)
+        self.box(0.53, 3.51, 7.92, 0.035, "lime")
+        self.text(0.53, 3.65, 7.92, 0.27, "KEY DEFINITIONS", 12.5, "green", True)
+        for i, item in enumerate(p["definitions"]):
+            a = self.text(
+                0.53, 3.94 + i * 0.32, 7.96, 0.31, item["term"], 11.5, "ink", True
+            )
+            r = a.text_frame.paragraphs[0].add_run()
+            r.text = " — " + item["meaning"]
+            self.style(r.font, 11.5)
+        self.box(0.53, 5.33, 7.92, 1.56, "page", "purple")
+        self.text(
+            0.72,
+            5.44,
+            7.56,
+            0.28,
+            "SUCCESS CRITERIA — by the end, I can…",
+            13,
+            "green",
+            True,
+        )
+        for i, c in enumerate(p["success_criteria"]):
+            self.text(0.72, 5.75 + 0.266 * i, 7.56, 0.264, "✓  " + c["text"][6:], 11.5)
+        if self.school and self.school != "Example School":
+            self.text(0.54, 7.03, 4.9, 0.26, self.school, 10, "muted")
+        self.text(
+            7.2, 7.03, 1.25, 0.28, f"{d['minutes']} MIN", 11, "green", True, "right"
+        )
 
-    def render_tiers(self,s,d,plan):
-        self.text(s,d["shared_goal"],.72,2.35,11.9,.83,23,"muted")
-        for i,t in enumerate(d["tiers"]):
-            x=.72+i*4.04
-            self.box(s,x,3.23,3.83,3.46,"surface" if i!=1 else "secondary")
-            self.rule(s,x,3.23,3.83)
-            self.text(s,t["name"],x+.17,3.41,3.49,.46,27,"accent",display=True)
-            self.text(s,t["task"],x+.17,4.02,3.49,1.38,18)
-            self.text(s,"SCAFFOLD",x+.17,5.47,3.49,.28,12,"accent",bold=True)
-            self.text(s,t["scaffold"],x+.17,5.77,3.49,.81,16)
+    def header(self, d):
+        exit_slide = d["type"] == "exit"
+        h = 1.15 if exit_slide else 1
+        self.box(0, 0, W, h, "ink")
+        self.box(0, 0, 0.28, h, "lime")
+        label = f"{d['minutes']} MIN"
+        if exit_slide:
+            label = f"{sum(q['marks'] for q in d['questions'])} MARKS - " + label
+        w = 2.9 if exit_slide else 1.35
+        self.text(
+            0.56,
+            0.06,
+            12.1 - w,
+            h - 0.12,
+            d["title"],
+            (29 if exit_slide else 27) if len(d["title"]) < 40 else 23,
+            "white",
+            True,
+            "left",
+            True,
+        )
+        self.text(12.9 - w, 0.05, w, h - 0.1, label, 15, "lime", True, "right", True)
 
-    def render_hinge(self,s,d,plan):
-        self.text(s,d["question"],.72,2.34,11.9,1.0,27,display=True)
-        for i,o in enumerate(d["options"]):
-            x=.72+(i%2)*6.05;y=3.46+(i//2)*1.57
-            self.box(s,x,y,5.84,1.36,"surface",line="secondary")
-            self.text(s,o["id"],x+.19,y+.17,.55,.65,30,"accent",display=True)
-            self.text(s,o["text"],x+.91,y+.17,4.72,1.07,22)
-        self.text(s,"Choose independently. Be ready to explain your choice.",.72,6.67,11.9,.29,14,"muted")
+    def strip(self, value, exit_slide=False):
+        y, h = (5.76, 1.01) if exit_slide else (6.38, 0.6)
+        self.box(0.56, y, 12.22, h, "strip")
+        self.text(
+            0.76,
+            y + 0.03,
+            11.82,
+            h - 0.06,
+            value if exit_slide else value.upper(),
+            14 if len(value) < 82 else 12,
+            "teal",
+            True,
+            "center",
+            True,
+        )
 
-    def render_exit(self,s,d,plan):
-        self.box(s,.72,2.35,.12,4.30,"accent")
-        self.text(s,d["instruction"],1.03,2.35,11.45,.53,23,"accent")
-        n=len(d["questions"]); pitch=3.78/n
-        for i,q in enumerate(d["questions"]):
-            y=3.02+i*pitch
-            self.text(s," / ".join(q["criterion_ids"]),1.03,y,1.85,pitch-.08,16,"accent",bold=True)
-            self.text(s,q["question"],2.95,y,9.48,pitch-.09,23 if n<=3 else 20)
-            if i<n-1:self.rule(s,2.95,y+pitch-.08,9.47,"secondary")
+    def task(self, t, x, y, w, h, intro=None):
+        self.box(x, y, w, h, "white", "purple")
+        self.text(x + 0.22, y + 0.16, w - 0.44, 0.39, t["heading"], 14, "green", True)
+        if intro:
+            self.text(x + 0.22, y + 0.65, w - 0.44, 1.36, intro, 13)
+            y += 1.56
+            h -= 1.56
+        body = self.text(
+            x + 0.22,
+            y + 0.64,
+            w - 0.44,
+            h - 0.78,
+            "\n".join(f"{i}.  {step}" for i, step in enumerate(t["steps"], 1)),
+            13,
+        )
+        for p in body.text_frame.paragraphs[:-1]:
+            p.space_after = Pt(9)
 
-    def add(self,d,plan,i,elapsed):
-        s=self.base(d,i,len(plan["slides"]),elapsed)
-        getattr(self,"render_"+d["type"])(s,d,plan)
-        notes=d["notes"]
-        if d["type"]=="hinge":
-            notes+="\n\nANSWER: "+d["correct"]+"\nMisconception map:\n"+"\n".join(
-                f"{o['id']}: {o['misconception']}" for o in d["options"] if o["misconception"])
-            notes+="\nTeacher response: "+d["teacher_guidance"]
-        elif d["type"]=="exit":
-            notes+="\n\nMarking guide:\n"+"\n".join(
-                f"{', '.join(q['criterion_ids'])}: {q['answer']}" for q in d["questions"])
-        elif d["type"]=="chart":
-            notes+="\n\nData source: "+d["chart"]["source"]+"\nVerify data and units before teaching."
-        s.notes_slide.notes_text_frame.text=notes
-        return s
+    def evidence(self, d):
+        if d["section"] == "starter":
+            self.photo(d["image"], 0.56, 1.33, 6.46, 4.42)
+            self.task(d["task"], 7.43, 1.33, 5.35, 4.79, d["explanation"])
+            return
+        right = d["section"] == "new_knowledge" and self.n_teach % 2 == 0
+        x, w = (0.56, 6.48) if right else (7.08, 5.7)
+        if d["type"] == "chart":
+            self.chart(d["chart"])
+        else:
+            self.photo(
+                d["image"], 7.49 if right else 0.56, 1.33, 5.29 if right else 6.04, 4.31
+            )
+        self.text(x, 1.34, w, 1.81, d["explanation"], 14)
+        self.task(d["task"], x, 3.29, w, 2.8)
+
+    def chart(self, c):
+        data = CategoryChartData()
+        data.categories = c["categories"]
+        data.add_series(c["y"], c["values"])
+        self.text(0.56, 1.33, 6.06, 0.4, c["title"], 16, "green", True)
+        ch = self.s.shapes.add_chart(
+            XL_CHART_TYPE.COLUMN_CLUSTERED, I(0.54), I(1.83), I(6.1), I(3.75), data
+        ).chart
+        ch.has_legend = False
+        ch.has_title = False
+        self.style(ch.font, 12)
+        ch.series[0].format.fill.solid()
+        ch.series[0].format.fill.fore_color.rgb = self.col["teal"]
+        for axis, key in [(ch.category_axis, "x"), (ch.value_axis, "y")]:
+            axis.has_title = True
+            tf = axis.axis_title.text_frame
+            tf.text = c[key]
+            self.style(tf.paragraphs[0].runs[0].font, 12, "green", True)
+            self.style(axis.tick_labels.font, 11.5)
+        ch.plots[0].has_data_labels = True
+        self.style(ch.plots[0].data_labels.font, 11.5, "ink", True)
+        self.text(0.56, 5.72, 6.05, 0.43, c["source"], 11.5, "teal")
+
+    def outcomes(self, d):
+        criteria = d["type"] == "criteria"
+        self.text(
+            0.56,
+            1.37,
+            6.2,
+            0.48,
+            "BY THE END, I CAN…" if criteria else "LEARNING OBJECTIVE",
+            17,
+            "green",
+            True,
+        )
+        if criteria:
+            for i, c in enumerate(self.p["success_criteria"]):
+                y = 2.05 + i * (3.95 / len(self.p["success_criteria"]))
+                self.text(0.56, y, 0.81, 0.45, c["id"], 15, "purple", True)
+                self.text(1.43, y, 5.34, 0.95, c["text"], 14)
+        else:
+            self.text(0.56, 2.03, 6.18, 3.8, self.p["learning_objective"], 19)
+        self.task(d["task"], 7.13, 1.33, 5.65, 4.72)
+
+    def tiers(self, d):
+        self.text(0.56, 1.27, 12.2, 0.78, d["goal"], 17, "ink", True)
+        for i, t in enumerate(d["tiers"]):
+            x = 0.56 + i * 4.15
+            self.box(x, 2.23, 3.92, 3.82, "white", "purple")
+            self.text(x + 0.19, 2.42, 3.55, 0.37, t["name"].upper(), 16, "green", True)
+            self.text(x + 0.19, 2.94, 3.55, 0.59, t["scaffold"], 14, "purple", True)
+            self.text(x + 0.19, 3.57, 3.55, 1.26, t["help"], 12.5)
+            self.text(x + 0.19, 4.95, 3.55, 0.97, t["instruction"], 12.5, "ink", True)
+
+    def hinge(self, d):
+        self.text(0.56, 1.33, 12.22, 1.03, d["question"], 17, "ink", True)
+        for i, k in enumerate("ABCD"):
+            x, y = 0.56 + (i % 2) * 6.27, 2.56 + (i // 2) * 1.86
+            self.box(x, y, 5.95, 1.62, "white", "purple")
+            self.text(
+                x + 0.18, y + 0.15, 0.52, 1.3, k, 24, "purple", True, "center", True
+            )
+            self.text(
+                x + 0.88,
+                y + 0.14,
+                4.83,
+                1.33,
+                d["options"][k]["text"],
+                14,
+                "ink",
+                False,
+                "left",
+                True,
+            )
+        key = d["correct"]
+        return (
+            "\n\nAnswer: "
+            + key
+            + " — "
+            + d["options"][key]["text"]
+            + "\n"
+            + d["guidance"]
+            + "\n"
+            + "\n".join(
+                k + " — " + v["misconception"]
+                for k, v in d["options"].items()
+                if k != key
+            )
+        )
+
+    def ticket(self, d):
+        self.text(
+            0.56,
+            1.36,
+            12.22,
+            0.38,
+            "INDEPENDENT • Close your notes and answer each question.",
+            13,
+            "purple",
+            True,
+        )
+        qs = d["questions"]
+        positions = {
+            1: [(0.56, 1.9, 12.22, 3.5)],
+            2: [(0.56, 1.9, 5.95, 3.5), (6.83, 1.9, 5.95, 3.5)],
+            3: [
+                (0.56, 1.9, 7.43, 3.5),
+                (8.4, 1.9, 4.38, 1.62),
+                (8.4, 3.78, 4.38, 1.62),
+            ],
+        }
+        notes = "\n\nMark scheme"
+        for i, (q, (x, y, w, h)) in enumerate(zip(qs, positions[len(qs)]), 1):
+            self.box(x, y, w, h, "white", "purple")
+            label = f"{i}.  " + ", ".join(q["criteria"]) + f"   [{q['marks']}]"
+            self.text(x + 0.18, y + 0.09, w - 0.36, 0.28, label, 12, "purple", True)
+            space = min(h * 0.51, 0.39 * q["lines"])
+            self.text(
+                x + 0.18,
+                y + 0.41,
+                w - 0.36,
+                h - space - 0.46,
+                q["text"],
+                13 if h > 2 else 11.5,
+            )
+            for j in range(q["lines"]):
+                self.box(
+                    x + 0.2,
+                    y + h - 0.16 - j * space / q["lines"],
+                    w - 0.4,
+                    0.008,
+                    "muted",
+                )
+            notes += f"\n{label} {q['answer']}"
+        self.strip(d["self_check"], True)
+        return notes
+
+    def render(self):
+        self.n_teach = 0
+        for i, d in enumerate(self.p["slides"], 1):
+            self.s = self.doc.slides.add_slide(self.doc.slide_layouts[6])
+            bg = self.s.background.fill
+            bg.solid()
+            bg.fore_color.rgb = self.col["page"]
+            k = d["type"]
+            notes = d["notes"]
+            if k == "title":
+                self.cover(d)
+            else:
+                self.header(d)
+                if d["section"] == "new_knowledge":
+                    self.n_teach += 1
+                if k in ("photo", "chart"):
+                    self.evidence(d)
+                elif k in ("objective", "criteria"):
+                    self.outcomes(d)
+                elif k == "tiers":
+                    self.tiers(d)
+                elif k == "hinge":
+                    notes += self.hinge(d)
+                elif k == "exit":
+                    notes += self.ticket(d)
+                if k != "exit":
+                    self.strip(d["takeaway"])
+            self.text(
+                12.01 if i > 1 else 5.94,
+                7.08 if i > 1 else 7.03,
+                0.8,
+                0.25,
+                f"{i:02} / {len(self.p['slides']):02}",
+                11,
+                "muted",
+                False,
+                "right",
+            )
+            self.s.notes_slide.notes_text_frame.text = notes
+        return self.doc
 
 
-def build(plan, profile, output):
-    from .generate import validate_plan, validate_profile
-    validate_plan(plan); validate_profile(profile)
-    renderer=Renderer(profile)
-    if renderer.compact:
-        # Compact style uses the same slide types with slightly smaller text.
-        original=renderer.text
-        def compact(slide,text,x,y,w,h,size=24,*args,**kwargs):
-            return original(slide,text,x,y,w,h,max(12,size-2),*args,**kwargs)
-        renderer.text=compact
-    elapsed=0
-    for i,d in enumerate(plan["slides"],1):
-        renderer.add(d,plan,i,elapsed)
-        elapsed+=d["minutes"]
-    output=Path(output);output.parent.mkdir(parents=True,exist_ok=True)
-    renderer.r.save(output)
-    return output
+def build(plan, profile, folder):
+    return Deck(plan, profile, folder).render()

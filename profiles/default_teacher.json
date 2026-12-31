@@ -1,14 +1,10 @@
 {
   "school_name": "Example School",
-  "preferred_sections": ["starter", "learning_objectives", "success_criteria", "new_knowledge", "scaffolding", "activity", "differentiation", "check_understanding", "plenary"],
-  "colors": {
-    "background": "#09121E",
-    "surface": "#101F30",
-    "accent": "#E8A33D",
-    "secondary": "#1F4E79",
-    "text": "#F5F2EB",
-    "muted": "#B4C3CF"
-  },
-  "fonts": {"display": "Georgia", "body": "Calibri"},
-  "presentation_style": "scilab"
+  "style": "cambridge",
+  "font": "Century Gothic",
+  "palette": {
+    "page": "#F4F8EF", "ink": "#15211C", "lime": "#C9F25B",
+    "green": "#225C3B", "purple": "#6941C6", "teal": "#087F8C",
+    "strip": "#E8F4F3", "muted": "#5E6B64", "white": "#FFFFFF"
+  }
 }
