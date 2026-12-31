@@ -1,7 +1,6 @@
-out/
-__pycache__/
-*.pyc
-.env
 .venv/
+__pycache__/
+*.py[cod]
 .pytest_cache/
+out/
 .DS_Store

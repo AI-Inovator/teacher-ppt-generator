@@ -1,1 +1,14 @@
-{"accent_colour":"E8A33D","font":"Calibri","preferred_structure":["starter","learning_objectives","success_criteria","new_knowledge","scaffolded_explanations","interactive_activities","differentiated_tasks","checks_for_understanding","plenary_exit_ticket"],"presentation_style":{"max_bullets_per_slide":4,"notes":"Large fonts, high contrast, one idea per slide. Tier boxes colour-coded: Support blue, Core amber, Stretch green.","tone":"clear, direct, minimal text per slide"},"primary_colour":"1F4E79","school_name":"Example School","teacher_name":"Example Teacher"}
+{
+  "school_name": "Example School",
+  "preferred_sections": ["starter", "learning_objectives", "success_criteria", "new_knowledge", "scaffolding", "activity", "differentiation", "check_understanding", "plenary"],
+  "colors": {
+    "background": "#09121E",
+    "surface": "#101F30",
+    "accent": "#E8A33D",
+    "secondary": "#1F4E79",
+    "text": "#F5F2EB",
+    "muted": "#B4C3CF"
+  },
+  "fonts": {"display": "Georgia", "body": "Calibri"},
+  "presentation_style": "scilab"
+}

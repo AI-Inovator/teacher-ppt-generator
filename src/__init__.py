@@ -1,1 +1,0 @@
-"""Teacher PowerPoint generator prototype."""

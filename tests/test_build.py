@@ -1,63 +1,92 @@
-"""Build a deck from the checked-in sample plan and assert the core rules."""
-import sys
+"""Run with python -m unittest discover -s tests -v (no test-only dependency)."""
+import copy
+import json
+import tempfile
+import unittest
 from pathlib import Path
+from zipfile import ZipFile
+from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-
-from pptx import Presentation  # noqa: E402
-
-from src.build_pptx import build, load_profile  # noqa: E402
-from src.lesson_schema import SECTION_TYPES, LessonPlan  # noqa: E402
+from src.generate import ROOT, PlanError, allocate_minutes, read_json, validate_plan, validate_profile, main
+from src.build_pptx import build, LABELS
 
 
-def test_sample_plan_builds_and_obeys_rules(tmp_path):
-    plan = LessonPlan.load(ROOT / "examples" / "sample_lesson.json")
-    plan.require_valid()
-    profile = load_profile(ROOT / "profiles" / "default_teacher.json")
+class Tests(unittest.TestCase):
+    def setUp(self):
+        self.plan = read_json(ROOT / "samples/sample_lesson.json")
+        self.profile = read_json(ROOT / "profiles/default_teacher.json")
 
-    out = build(plan, profile, tmp_path / "test_lesson.pptx")
-    assert out.exists()
+    def test_valid_plan_and_sections(self):
+        validate_plan(self.plan)
+        slides = self.plan["slides"]
+        self.assertEqual(sum(s["minutes"] for s in slides), 50)
+        self.assertEqual(len(slides), 15)
+        self.assertEqual(list(dict.fromkeys(s["section"] for s in slides[1:])), self.plan["selected_sections"])
+        self.assertEqual(len(self.plan["selected_sections"]), 9)
+        self.assertEqual([t["name"] for t in next(s for s in slides if s["type"]=="tiers")["tiers"]], ["Support","Core","Stretch"])
+        self.assertEqual({c for q in slides[-1]["questions"] for c in q["criterion_ids"]}, {c["id"] for c in self.plan["success_criteria"]})
 
-    prs = Presentation(str(out))
-    assert len(prs.slides) > 0
-    assert len(prs.slides) == plan.total_slides == plan.requested_slides
+    def test_invalid_timing_and_repair(self):
+        self.plan["slides"][0]["minutes"] += 1
+        with self.assertRaises(PlanError): validate_plan(self.plan)
+        validate_plan(self.plan, retime=True)
+        self.assertEqual(sum(s["minutes"] for s in self.plan["slides"]),50)
+        self.assertEqual(allocate_minutes(5,[1,1,1]),[2,2,1])
+        with self.assertRaises(PlanError):allocate_minutes(2,[1,1,1])
 
-    # Timings sum EXACTLY to the requested lesson duration.
-    assert plan.total_minutes == plan.duration_minutes
+    def test_invalid_pedagogy(self):
+        mutations = [
+            lambda p:p["slides"].pop(),
+            lambda p:p["slides"].__setitem__(slice(1,3), list(reversed(p["slides"][1:3]))),
+            lambda p:p["slides"][-1]["questions"].pop(),
+            lambda p:next(s for s in p["slides"] if s["type"]=="tiers")["tiers"].pop(),
+            lambda p:next(s for s in p["slides"] if s["type"]=="hinge")["options"][0].update(misconception="unlisted"),
+            lambda p:p["slides"][0].update(notes=" "),
+            lambda p:p["success_criteria"][0].update(text="I can understand photosynthesis"),
+            lambda p:next(s for s in p["slides"] if s["type"]=="chart")["chart"]["series"][0]["values"].pop(),
+        ]
+        for mutate in mutations:
+            with self.subTest(mutation=mutate):
+                bad=copy.deepcopy(self.plan);mutate(bad)
+                with self.assertRaises(PlanError):validate_plan(bad)
 
-    # Every selected structure component appears as a section, in order.
-    built_types = [s.type for s in plan.sections]
-    assert built_types == profile["preferred_structure"]
-    for t in built_types:
-        assert t in SECTION_TYPES
+    def test_build_and_reopen(self):
+        validate_profile(self.profile)
+        with tempfile.TemporaryDirectory() as temp:
+            out=Path(temp)/"lesson.pptx"
+            build(self.plan,self.profile,out)
+            prs=Presentation(out)
+            self.assertEqual(len(prs.slides),self.plan["slide_count"])
+            for slide, spec in zip(prs.slides,self.plan["slides"]):
+                self.assertTrue(slide.notes_slide.notes_text_frame.text.strip())
+                text="\n".join(s.text for s in slide.shapes if s.has_text_frame)
+                self.assertIn(spec["title"],text)
+                self.assertIn(self.profile["school_name"],text)
+                self.assertIn(f"{spec['minutes']} min",text)
+                self.assertIn(LABELS[spec["section"]],text)
+                self.assertFalse(any(s.shape_type==MSO_SHAPE_TYPE.PICTURE for s in slide.shapes))
+                for shape in slide.shapes:
+                    self.assertGreaterEqual(shape.left,0);self.assertGreaterEqual(shape.top,0)
+                    self.assertLessEqual(shape.left+shape.width,prs.slide_width+2)
+                    self.assertLessEqual(shape.top+shape.height,prs.slide_height+2)
+                if spec["type"]=="chart":
+                    chart=next(s.chart for s in slide.shapes if s.has_chart)
+                    self.assertEqual(list(chart.series[0].values),spec["chart"]["series"][0]["values"])
+                if spec["type"]=="hinge":
+                    self.assertIn("ANSWER: "+spec["correct"],slide.notes_slide.notes_text_frame.text)
+                    self.assertNotIn("ANSWER:",text)
+            with ZipFile(out) as z:
+                self.assertIsNone(z.testzip())
+                self.assertTrue(any(n.startswith("ppt/embeddings/") and n.endswith(".xlsx") for n in z.namelist()))
 
-    # Section titles actually appear in the deck text, and content slides
-    # carry speaker notes.
-    all_text = []
-    notes_count = 0
-    for slide in prs.slides:
-        for shape in slide.shapes:
-            if shape.has_text_frame:
-                all_text.append(shape.text_frame.text)
-        if slide.has_notes_slide and slide.notes_slide.placeholders[1].text_frame.text.strip():
-            notes_count += 1
-    joined = "\n".join(all_text)
-    for section in plan.sections:
-        assert section.title in joined
-    assert notes_count >= len(prs.slides) - 1  # title slide + content slides
+    def test_check_mode(self):
+        self.assertEqual(main(["--plan",str(ROOT/"samples/sample_lesson.json"),"--check"]),0)
 
-    # Differentiation is three real tiers, not one task relabelled.
-    diff = next(s for s in plan.sections if s.type == "differentiated_tasks")
-    tiers = diff.slides[0].tiers
-    assert set(tiers) == {"Support", "Core", "Stretch"}
-    assert all(len(v) >= 2 for v in tiers.values())
+    def test_profile(self):
+        p=copy.deepcopy(self.profile);p["colors"]["accent"]="not hex"
+        with self.assertRaises(PlanError):validate_profile(p)
 
 
-def test_timing_allocation_sums_exactly():
-    from src.lesson_schema import allocate_timings
-    all_types = list(SECTION_TYPES)
-    for duration in (30, 45, 50, 60, 37):
-        minutes = allocate_timings(all_types, duration)
-        assert sum(minutes.values()) == duration
-        assert all(v >= 1 for v in minutes.values())
+if __name__ == "__main__":
+    unittest.main()

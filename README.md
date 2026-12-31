@@ -1,194 +1,121 @@
-# Teacher PowerPoint Generator (prototype)
+# Teacher PowerPoint Generator v2
 
-A specialised AI PowerPoint generator for teachers — Trevor's idea, built as
-a working prototype. A teacher enters a learning objective, year group,
-lesson duration and slide count, ticks the lesson-structure components they
-want, and gets a **fully editable PowerPoint** built around real pedagogy:
-measurable success criteria tied to the objective, scaffolded explanations
-that fade, three-tier differentiation (Support / Core / Stretch) that differs
-by *scaffold* not just difficulty, misconception-based checks for
-understanding, and an exit ticket that assesses the success criteria.
+A model-agnostic, offline-first PowerPoint rendering toolkit for classroom teachers. Use an ordinary subscription chat to design the lesson, then render the approved JSON locally using **python-pptx**. ChatGPT, Kimi Pro 3.1, Gemini, Claude and other capable LLM chats can use the same plain-text prompt. No API keys, provider SDKs, account tokens, or paid API calls. The local renderer never contacts a network service.
 
-## Primary way to use it: your subscription chat — no API key
+The design is inspired by the SciLab laboratory aesthetic: deep navy, amber, elegant Georgia display type, Calibri body text, native diagrams and a consistent classroom pacing footer. This is a reusable repository, not a hosted service or an autonomous AI client.
 
-**No API key is needed. Normal use needs no API key, no developer account
-and no code.** This is built for the AI subscriptions teachers already pay
-for — **ChatGPT, Gemini, or Kimi Pro 3.1** — and runs inside those chats.
+## Quick start
 
-1. **Pick your subscription** and open `prompts/SUBSCRIPTION_PROMPTS.md`:
-   ChatGPT → Variant A, Gemini → Variant B, Kimi Pro 3.1 → Variant C.
-2. **Copy that one prompt.** Each variant is self-contained and tailored to
-   its chat — ChatGPT is asked to build and return a downloadable .pptx
-   file, Gemini to build the presentation via its Slides/Canvas route and
-   export it as .pptx, Kimi to generate the presentation file for download
-   as editable .pptx.
-3. **Fill in the four blanks** — learning objective, year group, lesson
-   duration (minutes), number of slides — and **paste your saved teacher
-   profile** into the profile block in the prompt (your chosen lesson
-   structure, school name, colours and font). Edit that profile block once,
-   keep it in a note, and paste the same block into every lesson: that is
-   how your saved preferences carry over in subscription use.
-4. **Check the confirmation, then download the deck.** Each prompt makes
-   the model confirm the slide count and the per-section timings — which
-   must sum exactly to your lesson duration — before it generates. Open the
-   .pptx in PowerPoint, Google Slides or LibreOffice; the slides are
-   editable text and shapes, with teacher speaker notes.
+Install Python 3.10 or newer. Extract the ZIP, open a terminal in the extracted `teacher-ppt-generator-v2` folder, and run:
 
-The same pedagogy rules sit inside every variant: measurable "I can …"
-success criteria tied to the objective, scaffolded explanations that fade
-from a fully worked example, differentiation in three tiers that differ by
-scaffold, a hinge question whose wrong answers expose named misconceptions,
-and an exit ticket that tests each success criterion.
-
-`prompts/MASTER_PROMPT.md` is the master prompt the variants are built
-from, also designed for ChatGPT / Gemini / Kimi subscription chats, no API
-key needed.
-
-### If a subscription chat produces a poor file: JSON mode
-
-Variant D at the bottom of `prompts/SUBSCRIPTION_PROMPTS.md` is the
-fallback: the model returns only a structured lesson plan (strict JSON,
-same schema as the code in this project). Save the reply as a `.json` file
-and feed it to the local builder below — the builder then produces the deck
-with the slide structure and timings taken exactly from the plan. Still no
-API key anywhere in that flow.
-
-## Saved teacher preferences
-
-There are two equivalent ways to keep your preferences, one per workflow:
-
-- **Subscription chats:** the *saved teacher profile block* in each prompt
-  in `prompts/SUBSCRIPTION_PROMPTS.md` — your preferred lesson structure
-  (which of the nine components, in teaching order), school name,
-  primary/accent colours, font and presentation style, pasted into the chat
-  each time.
-- **Local builder:** `profiles/default_teacher.json` holds the same things
-  as a file, and the builder applies the branding to every slide and the
-  structure to every run.
-
-The nine components: `starter`, `learning_objectives`, `success_criteria`,
-`new_knowledge`, `scaffolded_explanations`, `interactive_activities`,
-`differentiated_tasks`, `checks_for_understanding`, `plenary_exit_ticket`.
-
-## Optional: local builder (no subscription needed for demo mode)
-
-The local builder in this repo is optional. It needs no subscription and no
-API key for its demo mode, and it is also what turns a JSON-mode plan
-(Variant D above) into a deck.
-
-```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m src.generate --demo --out out/sample_lesson.pptx
+```sh
+python -m venv .venv
 ```
 
-Demo mode uses a built-in, fully written **Year 9 Science lesson on
-photosynthesis and limiting factors** (50 minutes, 15 slides, all nine
-structure components). Open `out/sample_lesson.pptx` in PowerPoint, Google
-Slides or LibreOffice — every word and shape is editable, and every content
-slide has teacher speaker notes. Section timings are allocated in code and
-sum **exactly** to the lesson duration.
+Activate the environment (macOS/Linux: `source .venv/bin/activate`; Windows PowerShell: `.venv\Scripts\Activate.ps1`; Windows Command Prompt: `.venv\Scripts\activate.bat`). If your machine uses the `python3` command, use that in place of `python` to create the environment. Install dependencies once (internet may be required for package installation):
 
-Change the shape of the demo lesson:
-
-```bash
-.venv/bin/python -m src.generate --demo --duration 37 --slides 12 --out out/shorter.pptx
+```sh
+python -m pip install -r requirements.txt
+python -m src.generate --plan samples/sample_lesson.json --profile profiles/default_teacher.json --out out/lesson.pptx
 ```
 
-Timings re-allocate and still sum exactly; slide counts re-distribute with
-at least one slide per selected section.
+Open `out/lesson.pptx` in PowerPoint. The generated sample is also included at `samples/sample_lesson.pptx` for immediate inspection. This builder is deterministic in layout, timing and content, not byte-for-byte file metadata.
 
-To build a deck from a JSON-mode plan instead, follow the two commands in
-Variant D of `prompts/SUBSCRIPTION_PROMPTS.md`.
-
-### Optional developer extra: API / LLM mode (not required)
-
-For developers only — **this is not the normal way to use the product, and
-no teacher needs it.** If you happen to have an API key of your own, the
-local CLI can fill `prompts/prompt.txt`, call a model API directly, and
-build the deck in one step:
-
-```bash
-export NVIDIA_API_KEY=...        # or GEMINI_API_KEY, or OPENAI_API_KEY
-.venv/bin/python -m src.generate \
-  --objective "Explain how the rate of photosynthesis is affected by light intensity" \
-  --year "Year 9" --duration 50 --slides 15 \
-  --profile profiles/default_teacher.json --out out/lesson.pptx
+Validate without building:
+```sh
+python -m src.generate --plan samples/sample_lesson.json --profile profiles/default_teacher.json --check
 ```
 
-In that mode the code parses the returned JSON, **re-allocates the timings
-in code** so they sum exactly (the model is not trusted with arithmetic),
-validates against the schema, and builds the deck. With no key set it stops
-with a clear message pointing you back to demo mode or the subscription
-prompts — it does not crash and does not produce a half deck.
-
-## File layout
-
-```
-prompts/SUBSCRIPTION_PROMPTS.md   START HERE: ChatGPT / Gemini / Kimi Pro 3.1
-                                  subscription prompts + JSON-mode fallback
-prompts/MASTER_PROMPT.md   master prompt the variants are built from + JSON
-                           schema + worked example
-prompts/prompt.txt         same prompt as a {placeholder} template (used by
-                           the optional developer API mode)
-src/lesson_schema.py       LessonPlan dataclasses, validation, timing & slide allocation
-src/demo_data.py           the built-in Year 9 photosynthesis lesson (real content)
-src/build_pptx.py          python-pptx builder: 16:9, branding, tiers, notes, timing footers
-src/generate.py            local CLI: demo mode, JSON-plan building, optional API mode
-profiles/default_teacher.json   example saved profile ("Example School")
-examples/sample_lesson.json     the demo lesson plan JSON, checked in
-tests/test_build.py        builds a deck from the sample JSON and asserts the rules
-out/                       generated decks (git-ignored)
+Run automated tests (standard-library unittest):
+```sh
+python -m unittest discover -s tests -v
 ```
 
-## Tests
+## Your own lesson: the subscription-chat workflow
 
-```bash
-.venv/bin/python -m pytest tests/ -q
+1. Open your normal ChatGPT, Kimi, Gemini, Claude or other LLM chat. Copy the **entire** text of `prompts/INTAKE_PROMPT.md` and paste it into the chat. It includes the strict schema; no integrations required.
+2. Paste your saved teacher profile JSON in the same conversation (edit `profiles/default_teacher.json` or copy it under a different name). Answer the questions the model asks. Do not proceed until the model has confirmed the inputs, timing table and exact slide count.
+3. Approve the proposal or ask it to revise. After approval, the model must output one JSON object only. Copy it to a UTF-8 file such as `samples/my_lesson.json` using a text editor (not Word); do not copy Markdown fences. Do not include private pupil data.
+4. Save any approved branding changes in your local profile JSON. Explicit lesson choices may override the profile's preferred section list; the builder reports the override, and applies the saved palette/font/school/style regardless. The local tool does not silently amend profile files.
+5. Run the check and repair any reported issues in the JSON or ask the chat to regenerate the complete corrected JSON with the error message:
+```sh
+python -m src.generate --plan samples/my_lesson.json --profile profiles/default_teacher.json --check
+python -m src.generate --plan samples/my_lesson.json --profile profiles/default_teacher.json --out out/my_lesson.pptx
 ```
+6. Open the editable PowerPoint, review the content, notes, data and presentation fit, then save any adjustments in PowerPoint. To reuse the lesson plan, retain the JSON.
 
-The tests build a real deck from `examples/sample_lesson.json` and assert:
-slide count matches the request, section minutes sum exactly to the duration
-(checked for 30/37/45/50/60 minutes), every selected structure component
-appears as a section, speaker notes are populated, and differentiation has
-three real tiers.
+For a chat that supports actual file creation, paste `prompts/DIRECT_DECK_PROMPT.md` instead. Follow the same intake and confirmation procedure and ask the model for a real downloadable PPTX. This path is independent of the local renderer and its tests: it depends on the chat's file-generation capabilities and may not match the local design precisely. If the chat cannot make a file, use the standard JSON path.
 
-## Known limits (v1 — read before judging it)
+### Intake questions
 
-- **Output is a draft a teacher checks, not a finished lesson.**
-  AI-generated (and demo) content can contain errors; the pedagogy
-  structure is enforced, factual accuracy is the teacher's professional
-  check — the same position every serious competitor takes.
-- **Diagrams are placeholders in locally built decks, not generated
-  images.** Each locally built slide carries a labelled "VISUAL" box with
-  a specific visual suggestion from the plan. In subscription chats the
-  model may insert its own visuals — check them, especially in science,
-  where a wrong AI diagram is worse than a placeholder.
-- Demo mode is one lesson (photosynthesis). Other topics come from the
-  subscription prompts (Variants A–C), or from JSON mode (Variant D) fed
-  to the local builder.
-- If you request fewer slides than sections + title, the local builder
-  warns and raises the count to sections + 1 so every component still
-  appears.
-- No accounts, payments, web UI or school admin yet — this is the prompt
-  pack, the generation engine and the file format, proven end to end.
+The prompt asks for: exact learning objective; subject and topic; year group; whole-minute duration; total slide count (including cover); preferred lesson sections; prior knowledge; named misconceptions; saved school branding, palette, fonts and style; resources/accessibility constraints and available data. It waits, asks for missing answers, then confirms the lesson summary and weighted timing table before outputting JSON.
 
-## Where this could go
+The nine sections are starter, learning objectives, success criteria, new knowledge, scaffolding, student activity, differentiation, checks for understanding and plenary. You select the sequence from these in canonical order. To preserve the requested non-negotiable pedagogy, success criteria, differentiation, check understanding (hinge) and plenary (exit ticket) are mandatory; the other five can be omitted explicitly. The cover is additional but counts within total slides and minutes. Minimum count is five; the chosen sections need at least one content slide apiece plus cover. If the teacher wants fewer slides, the model must ask about changing optional sections or the slide count. Dividers are optional, not substitutes for instruction.
 
-The audit behind this prototype found the standalone market crowded
-(Chalkie, Teachmate, Planit and others already sell this at ~£3–£5/month,
-and free platform tools exist), so the credible routes are:
+## Timing and curriculum contract
 
-1. **SciLab add-on (favoured):** generate the lesson deck from the same
-   Cambridge 0893 objectives a teacher ticks for homework in SciLab, using
-   the class's misconception data to seed the checks for understanding —
-   distribution and curriculum grounding a generic tool cannot copy quickly.
-2. **Standalone subscription at £2.99–£4.99/mo:** only if blind teacher
-   testing shows the decks are measurably faster to make teachable than
-   competitors' or a free-form ChatGPT/Gemini prompt — priced as a school /
-   department licence (£30–£49 per teacher per year, annual billing) rather
-   than a personal monthly sub, to survive summer churn and payment fees.
+The schema rejects unknown keys, incorrect types, invalid section/layout combinations and missing fields. Cross-field validation checks exact slide count, canonical contiguous sections, one cover first, final exit ticket, required slide types, timings, chart lengths, unique criteria, criterion coverage, all named hinge distractors, distinct tier scaffolds and nonblank notes. The measurable-verb check uses an explicit list of common verbs (see `src/generate.py`); revise unrecognised verbs to one of the accepted verbs.
 
-Either way the pieces that carry over are the ones built here: the
-subscription prompt pack, the lesson schema, the exact-timing allocator,
-the saved-profile/branding system, and the editable-native-PowerPoint
-builder.
+The timing algorithm reserves one whole minute per slide, distributes the remaining duration proportionally to positive integer weights, floors the shares, and allocates remaining minutes to largest remainders (earliest slide wins ties). It cannot drift: the total is exact. `--check` rejects incorrect timings or allocations. For an explicitly approved repair, add `--retime` to the build command: it recalculates minutes **in memory**, prints corrected section totals, and renders them in footers; it does not overwrite the plan JSON. Review its revised pacing before delivering. `--check --retime` previews the repaired totals without building. Prefer fixing the original JSON using the confirmed timing before sharing it.
+
+## Sample: Year 9 Science, photosynthesis and light intensity
+
+**Objective:** explain how the rate of photosynthesis is affected by light intensity and interpret data on this relationship. All nine sections are included. The teacher has 50 minutes, 15 slides including cover. The graph uses an explicitly illustrative dataset, not experimental measurements.
+
+| Slide | Section | Minutes | What the generated slide looks like |
+|---:|---|---:|---|
+| 1 | Cover | 2 | Large Georgia title on full navy, amber rule, subtitle and abstract geometry |
+| 2 | Starter | 4 | Three retrieval prompts and a blue answer-deliverable strip |
+| 3 | Learning objective | 2 | Objective as a serif lead and two concise rows |
+| 4 | Success criteria | 2 | SC1–SC3 blue labels beside measurable I can statements |
+| 5 | New knowledge | 2 | High-impact section divider with a vertical amber rule |
+| 6 | New knowledge | 4 | Native shape flow: inputs, energy, products, plus explanation of light energy |
+| 7 | New knowledge | 3 | Numbered measurement and fair-test prompts |
+| 8 | Scaffolding | 4 | Native line chart (0–100 relative light units, 0–10 mL/min), question panel and illustrative source label |
+| 9 | Scaffolding | 4 | Three linked native panels showing low light, more light and plateau |
+| 10 | Student activity | 4 | Pairs plan a fair investigation with numbered steps and a submission strip |
+| 11 | Student activity | 4 | Individual graph calculations and evidence-based partner discussion |
+| 12 | Differentiation | 5 | Parallel Support/Core/Stretch cards with a shared goal and distinct scaffolds |
+| 13 | Check understanding | 4 | Four equally styled A–D hinge choices, answer and misconception response guidance only in notes |
+| 14 | Check understanding | 3 | Feedback model addressing the plateau using numeric evidence |
+| 15 | Plenary | 3 | Amber-rail exit ticket, one labelled question per criterion, marking guidance in notes |
+| | **Total** | **50** | |
+
+## Design and editing
+
+`prompts/SYSTEM_DESIGN.md` documents the design language. The builder uses a widescreen native canvas, text boxes, simple shapes, tables of aligned cards (not flattened images), arrow shapes and actual PowerPoint charts with embedded workbook data. In PowerPoint use **Edit Data** for charts and **Notes** for delivery/answer guidance. The chart has a deliberately light plot surface for readable axes; the rest of the slide is dark.
+
+Edit the school, color hex values, fonts, preferred section list and style in the profile. Default style is `scilab`; `scilab_compact` uses slightly smaller type in the same layouts. Branding choices should preserve contrast. Profile changes are local and reusable. Georgia and Calibri are requested by default; fonts must be available on the viewing computer, and substitutes can change wrapping. This renderer does not embed font files.
+
+## Limits and teacher review
+
+- This produces a **draft for professional review**, not guaranteed curriculum compliance or an automatic teaching decision. Validation proves structural properties, not that a criterion is pedagogically well aligned or that a distractor/classroom response is scientifically valid.
+- Model-generated facts, examples and chart data must be verified. Interpret illustrative datasets as examples only; check units, categories and values before teaching. Line charts assume equally spaced numeric categories; use columns for discrete categories. This version supports one native data series per chart.
+- The fixed layout system intentionally limits title and body lengths and chart categories. Different fonts, unusually long words, or dense content can cause wrapping. Inspect projected slides, edit or ask the model to shorten/split copy while retaining timing and section requirements. `--check` is not a visual-fit or contrast checker.
+- The repository does not automate chatting with external models, log in on your behalf, host a website, or generate photo illustrations. It builds the locally saved approved JSON. Model subscription features vary; manual copy/paste and a terminal are required for the JSON path.
+- The included sample deck has been built, reopened and rendered with LibreOffice; native editing behavior in Microsoft PowerPoint and the live chat behavior of every named model have not been separately tested.
+
+## Repository layout
+
+```text
+teacher-ppt-generator-v2/
+  README.md
+  requirements.txt
+  .gitignore
+  prompts/
+    INTAKE_PROMPT.md
+    DIRECT_DECK_PROMPT.md
+    SYSTEM_DESIGN.md
+  schema/lesson.schema.json
+  src/
+    __init__.py
+    generate.py
+    build_pptx.py
+  profiles/default_teacher.json
+  samples/
+    sample_lesson.json
+    sample_lesson.pptx
+  tests/
+    __init__.py
+    test_build.py
+```
